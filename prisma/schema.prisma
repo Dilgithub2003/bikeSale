@@ -1,0 +1,71 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model BikeListing {
+  id              String   @id @default(dbgenerated("gen_random_uuid()::text"))
+
+  // Advertisement
+  listingId       String?  @unique
+  listingUrl      String   @unique
+  title           String
+  description     String?  @db.Text
+
+  // Price
+  price           Decimal? @db.Decimal(12,2)
+  currency        String   @default("LKR")
+
+  // Bike Details (from ikman attributes)
+  brand           String?
+  model           String?
+  year            Int?
+  condition       String?
+  mileageKm       Int?
+  engineCapacity  Int?      // CC
+  bikeType        String?   // Scooter, Motorcycle, etc.
+  fuelType        String?
+  transmission    String?
+  color           String?
+
+  // Seller
+  sellerName      String?
+  sellerType      String?   // Member / Dealer
+  phoneNumber     String?
+
+  // Location
+  province        String?
+  district        String?
+  city            String?
+
+  // Advertisement Info
+  postedAt        DateTime?
+  imageUrls       String[]
+  imageCount      Int?
+
+  // Scraping
+  scrapedAt       DateTime @default(now())
+  isActive        Boolean  @default(true)
+
+  // Raw data from the advertisement
+  rawData         Json?
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
+
+  @@index([brand])
+  @@index([model])
+  @@index([year])
+  @@index([price])
+  @@index([district])
+}
